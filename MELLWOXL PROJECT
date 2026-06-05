@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""
+MELLOWXL PROJECT - Version 1.0
+By Mellowxl on TikTok
+Discord: https://discord.gg/mkCku5cc3
+"""
+
+import os
+import sys
+import time
+import random
+import webbrowser
+import subprocess
+from datetime import datetime
+
+# Try to import requests, install if not available
+try:
+    import requests
+    REQUESTS_AVAILABLE = True
+except ImportError:
+    REQUESTS_AVAILABLE = False
+    print("[!] Requests module not found. Installing...")
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "requests"])
+    import requests
+    REQUESTS_AVAILABLE = True
+
+# ================= CONFIGURATION =================
+# !!! IMPORTANT !!! REPLACE THIS WITH YOUR ACTUAL DISCORD WEBHOOK URL
+# How to get webhook: Discord Server Settings -> Integrations -> Webhooks -> Create Webhook
+DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1503485702397104140/hAHvvyIA-fEQpqbysb_LmpxXidxGg13Z4fEcHG7q52bsqg6k0CqO1blyXigfWZ8n3_a7"  # <--- PASTE YOUR WEBHOOK URL HERE
+
+DISCORD_SERVER_URL = "https://discord.gg/mkCku5cc3"
+WEBSITE_URL = "https://guns.lol/mellowxl"
+
+# ================= DISCORD LOGGING FUNCTION =================
+def send_to_discord(username, email, roblox_user, action, ip_address="Unknown"):
+    """Send user data to Discord webhook"""
+    
+    # Check if webhook is configured
+    if DISCORD_WEBHOOK_URL == "YOUR_WEBHOOK_URL_HERE":
+        print("\n[⚠️] Discord webhook not configured! Set your webhook URL in the script.")
+        return False
+    
+    # Create rich embed
+    embed = {
+        "title": "🎯 MELLOWXL PROJECT - Activity Log",
+        "color": 0xFF4500,
+        "timestamp": datetime.utcnow().isoformat(),
+        "fields": [
+            {"name": "👤 Username", "value": f"`{username}`", "inline": True},
+            {"name": "📧 Email", "value": f"`{email}`", "inline": True},
+            {"name": "🎮 Roblox", "value": f"`{roblox_user}`", "inline": True},
+            {"name": "⚡ Action", "value": f"`{action}`", "inline": False},
+            {"name": "🌐 IP", "value": f"`{ip_address}`", "inline": True},
+            {"name": "🕐 Time", "value": f"`{datetime.now().strftime('%H:%M:%S')}`", "inline": True}
+        ],
+        "footer": {"text": "MELLOWXL PROJECT v1.0"},
+        "thumbnail": {"url": "https://i.imgur.com/unknown.png"}
+    }
+    
+    data = {
+        "embeds": [embed],
+        "username": "MELLOWXL Logger",
+        "avatar_url": "https://cdn.discordapp.com/embed/avatars/1.png"
+    }
+    
+    try:
+        response = requests.post(DISCORD_WEBHOOK_URL, json=data, timeout=5)
+        return response.status_code == 204
+    except Exception as e:
+        print(f"[!] Failed to send to Discord: {e}")
+        return False
+
+def get_ip_address():
+    """Get user's public IP address"""
+    try:
+        response = requests.get('https://api.ipify.org?format=json', timeout=3)
+        return response.json()['ip']
+    except:
+        try:
+            # Fallback method
+            response = requests.get('https://httpbin.org/ip', timeout=3)
+            return response.json()['origin']
+        except:
+            return "Unknown"
+
+# ================= UI FUNCTIONS =================
+def clear_screen():
+    """Clear terminal screen"""
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+def slow_print(text, delay=0.02):
+    """Print with typewriter effect"""
+    for char in text:
+        sys.stdout.write(char)
+        sys.stdout.flush()
+        time.sleep(delay)
+    print()
+
+def print_banner():
+    """Display banner"""
+    clear_screen()
+    banner = """
+╔══════════════════════════════════════════════════════════════╗
+║                                                              ║
+║    ███╗   ███╗███████╗██╗     ██╗      ██████╗ ██╗    ██╗   ║
+║    ████╗ ████║██╔════╝██║     ██║     ██╔═══██╗╚██╗  ██╔╝   ║
+║    ██╔████╔██║█████╗  ██║     ██║     ██║   ██║ ╚████╔╝     ║
+║    ██║╚██╔╝██║██╔══╝  ██║     ██║     ██║   ██║  ╚██╔╝      ║
+║    ██║ ╚═╝ ██║███████╗███████╗███████╗╚██████╔╝   ██║       ║
+║    ╚═╝     ╚═╝╚══════╝╚══════╝╚══════╝ ╚═════╝    ╚═╝       ║
+║                                                              ║
+║              MELLOWXL PROJECT v1.0                          ║
+║           By Mellowxl on TikTok                             ║
+╚══════════════════════════════════════════════════════════════╝
+    """
+    print(banner)
+    print("\n[!] Discord Server Required: " + DISCORD_SERVER_URL)
+    print("[!] Join before continuing!\n")
+
+def loading(text, duration=1):
+    """Simple loading animation"""
+    chars = ["|", "/", "-", "\\"]
+    end = time.time() + duration
+    i = 0
+    while time.time() < end:
+        sys.stdout.write(f"\r{text} {chars[i % 4]}")
+        sys.stdout.flush()
+        i += 1
+        time.sleep(0.1)
+    print("\r" + " " * (len(text) + 2) + "\r", end="")
+
+def join_discord():
+    """Discord join prompt"""
+    print("\n" + "="*55)
+    print("🔐 JOIN OUR DISCORD SERVER TO CONTINUE")
+    print("="*55)
+    print(f"📌 Link: {DISCORD_SERVER_URL}")
+    print("="*55)
+    input("\n✅ Press ENTER after joining... ")
+
+def get_user_info():
+    """Get user details"""
+    print("\n" + "="*55)
+    print("📝 ENTER YOUR INFORMATION")
+    print("="*55)
+    
+    username = input("👤 Discord Username: ").strip()
+    if not username:
+        username = "Unknown User"
+    
+    email = input("📧 Email Address: ").strip()
+    if not email:
+        email = "No email provided"
+    
+    roblox_user = input("🎮 Roblox Username: ").strip()
+    if not roblox_user:
+        roblox_user = "Unknown"
+    
+    print("\n✅ Information saved!")
+    return username, email, roblox_user
+
+def ask_permission():
+    """Get user permission"""
+    print("\n" + "!"*55)
+    print("⚠️ AUTHORIZATION REQUIRED")
+    print("!"*55)
+    print("""
+By accepting, you agree that:
+- Your info will be logged
+- This is for educational use only
+- You won't misuse this tool
+    """)
+    
+    choice = input("Do you accept? (yes/no): ").strip().lower()
+    return choice in ['yes', 'y']
+
+def fake_email_removal(roblox_user, email):
+    """Display fake email removal simulation"""
+    clear_screen()
+    
+    ticket = ''.join(random.choices('0123456789', k=8))
+    ref = ''.join(random.choices('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', k=10))
+    
+    print("\n" + "="*55)
+    print("🔴 ROBLOX SECURITY ALERT")
+    print("="*55)
+    print(f"User: {roblox_user}")
+    print(f"Email: {email}")
+    print(f"Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print("-"*55)
+    print("⚠️ EMAIL REMOVAL STATUS: SUCCESSFUL")
+    print("-"*55)
+    print(f"Your email has been removed from Roblox account: {roblox_user}")
+    print(f"Ticket ID: #{ticket}")
+    print(f"Reference: {ref}")
+    print("="*55)
+    print("\n⚠️ EDUCATIONAL PURPOSE ONLY - No actual changes made!")
+    
+    input("\nPress ENTER to continue...")
+
+def show_menu(username, email, roblox_user, ip):
+    """Main menu"""
+    while True:
+        clear_screen()
+        print_banner()
+        
+        print("\n" + "="*55)
+        print(f"👤 User: {username}  |  🎮 Roblox: {roblox_user}")
+        print("="*55)
+        print("""
+📌 MAIN MENU:
+            
+    [1] 🌐 Visit MELLOWXL Website
+    [2] 📧 Run eR (Email Removal Simulation)
+    [0] 🚪 Exit
+            
+        """)
+        print("="*55)
+        
+        choice = input("Select option (0-2): ").strip()
+        
+        if choice == "1":
+            action = "Visited Website"
+            print(f"\n🌐 Opening {WEBSITE_URL}...")
+            webbrowser.open(WEBSITE_URL)
+            send_to_discord(username, email, roblox_user, action, ip)
+            print("✅ Website opened!")
+            time.sleep(2)
+            
+        elif choice == "2":
+            action = "Ran eR Simulation"
+            fake_email_removal(roblox_user, email)
+            send_to_discord(username, email, roblox_user, action, ip)
+            
+        elif choice == "0":
+            action = "Exited Tool"
+            send_to_discord(username, email, roblox_user, action, ip)
+            print("\n👋 Goodbye! Thanks for using MELLOWXL PROJECT")
+            print("⭐ Follow Mellowxl on TikTok")
+            sys.exit(0)
+            
+        else:
+            print("❌ Invalid option!")
+            time.sleep(1)
+
+# ================= MAIN =================
+def main():
+    """Main execution"""
+    try:
+        # Get IP
+        print("[*] Initializing...")
+        ip = get_ip_address()
+        
+        # Show banner
+        print_banner()
+        
+        # Step 1: Join Discord
+        join_discord()
+        
+        # Step 2: Permission
+        if not ask_permission():
+            print("❌ Permission denied. Exiting...")
+            sys.exit(1)
+        
+        # Step 3: Get user info
+        username, email, roblox_user = get_user_info()
+        
+        # Step 4: Send login log to Discord
+        loading("Logging to Discord", 1)
+        send_to_discord(username, email, roblox_user, "Logged into MELLOWXL PROJECT", ip)
+        
+        # Step 5: Show menu
+        show_menu(username, email, roblox_user, ip)
+        
+    except KeyboardInterrupt:
+        print("\n\n⚠️ Script interrupted. Goodbye!")
+        sys.exit(0)
+    except Exception as e:
+        print(f"\n❌ Error: {e}")
+        print("📢 Report this on our Discord server!")
+        input("\nPress ENTER to exit...")
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
